@@ -17,7 +17,7 @@ let memory;
 let framePtr = 0;
 let frameSize = 0;
 let sceneIndex = 0;
-let sceneCount = 5;
+let sceneCount = 6;
 
 
 const decoder = new TextDecoder();

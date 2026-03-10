@@ -8,14 +8,15 @@ var seed: u32 = 1;
 var scene_index: u32 = 0;
 
 const labels = [_][]const u8{
-    "Night Cinema",
-    "Neon Alley",
-    "Star Rail",
-    "Mist Valley",
-    "Ocean Beacon",
+    "Oscilloscope Grid",
+    "Thermal Field",
+    "Spectral Analyzer",
+    "CT Scan",
+    "Engineering HUD",
+    "Evangelion Mode",
 };
 
-const scene_count: u32 = 5;
+const scene_count: u32 = 6;
 
 export fn init(w: u32, h: u32) void {
     width = w;
@@ -43,7 +44,8 @@ export fn render(time: f32) void {
         1 => scene_neon_alley(time),
         2 => scene_star_rail(time),
         3 => scene_mist_valley(time),
-        else => scene_ocean_beacon(time),
+        4 => scene_ocean_beacon(time),
+        else => scene_evangelion(time),
     }
 }
 
@@ -195,107 +197,132 @@ fn hash(v_in: u32) u32 {
 }
 
 fn scene_night_cinema(t: f32) void {
-    gradient(rgba(10, 12, 30), rgba(60, 30, 80));
-    starfield(140);
+    gradient(rgba(0, 0, 0), rgba(0, 20, 8));
 
-    const moon_x = @as(i32, @intCast(width * 3 / 4));
-    const moon_y = @as(i32, @intCast(height / 5));
-    fill_circle(moon_x, moon_y, 14, rgba(220, 220, 240));
-
-    const base_y = @as(i32, @intCast(height * 5 / 9));
-    fill_rect(40, base_y, @as(i32, @intCast(width - 40)), @as(i32, @intCast(height - 18)), rgba(15, 15, 20));
-    fill_rect(70, base_y - 14, @as(i32, @intCast(width - 70)), base_y + 12, rgba(190, 90, 30));
-
-    var i: i32 = 0;
-    while (i < 12) : (i += 1) {
-        const phase = math.sin(@as(f32, @floatFromInt(i)) * 0.7 + t * 3.0);
-        const glow: u8 = @as(u8, if (phase > 0.0) 230 else 150);
-        const x = 76 + i * 14;
-        fill_circle(x, base_y - 2, 3, rgba(@as(u8, @intCast(glow)), 200, 90));
+    const grid = rgba(0, 40, 20);
+    var y: i32 = 0;
+    while (y < @as(i32, @intCast(height))) : (y += 16) {
+        draw_line(0, y, @as(i32, @intCast(width)), y, grid);
+    }
+    var xg: i32 = 0;
+    while (xg < @as(i32, @intCast(width))) : (xg += 16) {
+        draw_line(xg, 0, xg, @as(i32, @intCast(height)), grid);
     }
 
-    fill_rect(0, @as(i32, @intCast(height - 18)), @as(i32, @intCast(width)), @as(i32, @intCast(height)), rgba(8, 8, 12));
-    draw_line(0, @as(i32, @intCast(height - 12)), @as(i32, @intCast(width)), @as(i32, @intCast(height - 12)), rgba(30, 20, 40));
+    const mid = @as(i32, @intCast(height / 2));
+    var x: i32 = 0;
+    while (x < @as(i32, @intCast(width))) : (x += 1) {
+        const fx = @as(f32, @floatFromInt(x));
+        const wave = math.sin(fx * 0.08 + t * 3.0) * 24.0 + math.sin(fx * 0.02 - t) * 8.0;
+        const yv = mid + @as(i32, @intFromFloat(wave));
+        put(x, yv, rgba(80, 255, 170));
+        put(x, yv - 1, rgba(40, 160, 110));
+        put(x, yv + 1, rgba(40, 160, 110));
+    }
+
+    draw_line(0, mid, @as(i32, @intCast(width)), mid, rgba(40, 120, 80));
 }
 
 fn scene_neon_alley(t: f32) void {
-    gradient(rgba(5, 8, 20), rgba(10, 10, 30));
+    const cold = rgba(5, 10, 20);
+    const mid = rgba(0, 160, 255);
+    const hot = rgba(255, 90, 30);
 
-    var x: i32 = 10;
-    while (x < @as(i32, @intCast(width - 10))) : (x += 30) {
-        const hue = @as(u8, @intCast(120 + (hash(@as(u32, @intCast(x)) + seed) & 0x7f)));
-        const h1 = @as(i32, @intCast(height / 2 + (hash(@as(u32, @intCast(x * 3)) + seed) % 40)));
-        fill_rect(x, h1, x + 16, h1 + 40, rgba(hue, 60, 200));
-        fill_rect(x + 3, h1 + 6, x + 13, h1 + 10, rgba(240, 240, 255));
-    }
-
-    const scan = @as(i32, @intFromFloat(@mod(t * 40.0, @as(f32, @floatFromInt(height)))));
-    draw_line(0, scan, @as(i32, @intCast(width)), scan, rgba(120, 40, 180));
-
-    fill_rect(0, @as(i32, @intCast(height - 30)), @as(i32, @intCast(width)), @as(i32, @intCast(height)), rgba(5, 5, 10));
-    draw_line(0, @as(i32, @intCast(height - 25)), @as(i32, @intCast(width)), @as(i32, @intCast(height - 2)), rgba(40, 15, 60));
-}
-
-fn scene_star_rail(t: f32) void {
-    gradient(rgba(8, 5, 15), rgba(20, 10, 30));
-    starfield(220);
-
-    const rail_y = @as(i32, @intCast(height * 2 / 3));
-    draw_line(0, rail_y, @as(i32, @intCast(width)), rail_y + 12, rgba(60, 60, 80));
-    draw_line(0, rail_y + 10, @as(i32, @intCast(width)), rail_y + 22, rgba(40, 40, 60));
-
-    const train_y = rail_y - 18;
-    fill_rect(20, train_y, @as(i32, @intCast(width - 20)), train_y + 16, rgba(20, 20, 30));
-
-    var i: i32 = 0;
-    while (i < 10) : (i += 1) {
-        const blink = math.sin(t * 4.0 + @as(f32, @floatFromInt(i))) * 0.5 + 0.5;
-        const color = if (blink > 0.55) rgba(200, 200, 160) else rgba(80, 80, 90);
-        fill_rect(28 + i * 26, train_y + 4, 40 + i * 26, train_y + 12, color);
-    }
-}
-
-fn scene_mist_valley(t: f32) void {
-    gradient(rgba(10, 15, 20), rgba(50, 60, 80));
-
-    var layer: i32 = 0;
-    while (layer < 4) : (layer += 1) {
-        const base = @as(i32, @intCast(height / 2)) + layer * 18;
-        const color = mix(rgba(20, 25, 30), rgba(90, 100, 120), @as(f32, @floatFromInt(layer)) / 4.0);
-        var x: i32 = 0;
-        while (x < @as(i32, @intCast(width))) : (x += 1) {
-            const wave = math.sin(@as(f32, @floatFromInt(x)) * 0.08 + t * 0.4 + @as(f32, @floatFromInt(layer)));
-            const y = base + @as(i32, @intFromFloat(wave * 10.0));
-            fill_rect(x, y, x + 1, @as(i32, @intCast(height)), color);
+    var y: u32 = 0;
+    while (y < height) : (y += 1) {
+        var x: u32 = 0;
+        while (x < width) : (x += 1) {
+            const fx = @as(f32, @floatFromInt(x));
+            const fy = @as(f32, @floatFromInt(y));
+            const v = math.sin(fx * 0.05 + t) + math.sin(fy * 0.04 - t * 0.7) + math.sin((fx + fy) * 0.02 + t * 0.3);
+            const n = (v + 3.0) / 6.0;
+            const c = if (n < 0.5) mix(cold, mid, n * 2.0) else mix(mid, hot, (n - 0.5) * 2.0);
+            const idx = @as(usize, y) * @as(usize, width) + @as(usize, x);
+            frame[idx] = c;
         }
     }
 
-    fill_rect(0, @as(i32, @intCast(height - 20)), @as(i32, @intCast(width)), @as(i32, @intCast(height)), rgba(8, 10, 15));
+    var gx: i32 = 0;
+    while (gx < @as(i32, @intCast(width))) : (gx += 24) {
+        draw_line(gx, 0, gx, @as(i32, @intCast(height)), rgba(10, 20, 30));
+    }
+    var gy: i32 = 0;
+    while (gy < @as(i32, @intCast(height))) : (gy += 24) {
+        draw_line(0, gy, @as(i32, @intCast(width)), gy, rgba(10, 20, 30));
+    }
+}
+
+fn scene_star_rail(t: f32) void {
+    gradient(rgba(0, 0, 0), rgba(10, 12, 30));
+
+    const base = @as(i32, @intCast(height - 8));
+    var x: i32 = 6;
+    while (x < @as(i32, @intCast(width - 6))) : (x += 8) {
+        const fx = @as(f32, @floatFromInt(x));
+        const v = math.sin(t * 2.2 + fx * 0.18) * 0.5 + 0.5;
+        const h = @as(i32, @intFromFloat(v * @as(f32, @floatFromInt(height)) * 0.65));
+        const color = mix(rgba(0, 120, 255), rgba(255, 220, 120), v);
+        draw_line(x, base, x, base - h, color);
+        put(x, base - h - 1, rgba(255, 255, 255));
+    }
+
+    draw_line(0, base, @as(i32, @intCast(width)), base, rgba(40, 60, 90));
+}
+
+fn scene_mist_valley(t: f32) void {
+    gradient(rgba(5, 5, 8), rgba(30, 30, 40));
+
+    const cx = @as(i32, @intCast(width / 2));
+    const cy = @as(i32, @intCast(height / 2));
+    var r: i32 = 12;
+    while (r < @as(i32, @intCast(height / 2))) : (r += 12) {
+        var a: f32 = 0.0;
+        while (a < 6.283) : (a += 0.2) {
+            const x = cx + @as(i32, @intFromFloat(math.cos(a) * @as(f32, @floatFromInt(r))));
+            const y = cy + @as(i32, @intFromFloat(math.sin(a) * @as(f32, @floatFromInt(r))));
+            put(x, y, rgba(140, 160, 180));
+        }
+    }
+
+    const scan = @as(i32, @intFromFloat(@mod(t * 40.0, @as(f32, @floatFromInt(height)))));
+    draw_line(0, scan, @as(i32, @intCast(width)), scan, rgba(220, 220, 230));
 }
 
 fn scene_ocean_beacon(t: f32) void {
-    gradient(rgba(4, 10, 20), rgba(10, 20, 40));
+    gradient(rgba(0, 0, 0), rgba(8, 14, 22));
 
-    const horizon = @as(i32, @intCast(height / 2));
-    fill_rect(0, horizon, @as(i32, @intCast(width)), @as(i32, @intCast(height)), rgba(8, 20, 40));
-
+    const grid = rgba(12, 26, 40);
+    var y: i32 = 0;
+    while (y < @as(i32, @intCast(height))) : (y += 20) {
+        draw_line(0, y, @as(i32, @intCast(width)), y, grid);
+    }
     var x: i32 = 0;
-    while (x < @as(i32, @intCast(width))) : (x += 1) {
-        const wave = math.sin(@as(f32, @floatFromInt(x)) * 0.1 + t * 1.2) * 2.0;
-        const y = horizon + @as(i32, @intFromFloat(wave)) + 8;
-        put(x, y, rgba(40, 80, 120));
+    while (x < @as(i32, @intCast(width))) : (x += 20) {
+        draw_line(x, 0, x, @as(i32, @intCast(height)), grid);
     }
 
-    const tower_x = @as(i32, @intCast(width / 5));
-    fill_rect(tower_x, horizon - 30, tower_x + 12, horizon + 4, rgba(60, 60, 70));
-    fill_rect(tower_x - 4, horizon - 36, tower_x + 16, horizon - 30, rgba(120, 120, 130));
+    fill_rect(18, 18, 140, 70, rgba(20, 40, 60));
+    draw_line(18, 44, 140, 44, rgba(80, 160, 200));
+    draw_line(18, 18, 140, 70, rgba(80, 160, 200));
 
-    const beam_len = @as(i32, @intCast(width / 2));
-    var i: i32 = 0;
-    while (i < beam_len) : (i += 1) {
-        const fade = 1.0 - @as(f32, @floatFromInt(i)) / @as(f32, @floatFromInt(beam_len));
-        const light = rgba(@as(u8, @intFromFloat(200.0 * fade)), @as(u8, @intFromFloat(200.0 * fade)), @as(u8, @intFromFloat(150.0 * fade)));
-        const y = horizon - 32 + @as(i32, @intFromFloat(math.sin(t * 0.7) * 2.0));
-        put(tower_x + 6 + i, y + @divTrunc(i, 12), light);
-    }
+    const pulse = math.sin(t * 3.0) * 0.5 + 0.5;
+    fill_rect(200, 28, 330, 56, mix(rgba(10, 20, 30), rgba(0, 200, 180), pulse));
+    draw_line(200, 42, 330, 42, rgba(220, 220, 220));
 }
+
+fn scene_evangelion(t: f32) void {
+    gradient(rgba(0, 0, 0), rgba(30, 0, 0));
+
+    const cx = @as(i32, @intCast(width / 2));
+    const cy = @as(i32, @intCast(height / 2));
+    const pulse = math.sin(t * 2.0) * 0.5 + 0.5;
+    const red = mix(rgba(120, 0, 0), rgba(255, 0, 0), pulse);
+
+    fill_circle(cx, cy, 34, red);
+    draw_line(cx, 0, cx, @as(i32, @intCast(height)), rgba(220, 0, 0));
+    draw_line(0, cy, @as(i32, @intCast(width)), cy, rgba(220, 0, 0));
+
+    fill_rect(0, @as(i32, @intCast(height - 26)), @as(i32, @intCast(width)), @as(i32, @intCast(height)), rgba(40, 0, 0));
+    draw_line(0, @as(i32, @intCast(height - 20)), @as(i32, @intCast(width)), @as(i32, @intCast(height - 20)), rgba(255, 0, 0));
+}
+
