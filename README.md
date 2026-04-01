@@ -1,5 +1,8 @@
 # Zig WebGPU Pixel Showcase
 
+![Demo](demo.gif)
+
+
 Zig + WebGPU procedural pixel art rendered in the browser through WebAssembly. The project ships a compact 360x200 software frame buffer in Zig, then presents it with WebGPU for a crisp nearest-neighbor gallery of 25 animated scenes.
 
 ## Highlights
